@@ -5,19 +5,13 @@ public class ShootAt : MonoBehaviour
     public ParticleSystem particleSystem;
 
     public Vector3 point;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
-    // Update is called once per frame
     void Update()
     {
-
-
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+
         RaycastHit hit;
+
         if (Physics.Raycast(ray, out hit))
         {
             point = hit.point;
@@ -25,14 +19,24 @@ public class ShootAt : MonoBehaviour
 
         if (Input.GetButtonDown("Fire1"))
         {
-            Vector3 dir= (point - particleSystem.transform.position ).normalized;
-            particleSystem.transform.forward = new Vector3(dir.x, 0, dir.z);
-                
-            
-            particleSystem.Emit(1);
+            // Calcula a direção SEMPRE a partir do centro do Player
+            Vector3 dir = point - transform.position;
 
+            dir.y = 0f;
+
+            if (dir != Vector3.zero)
+            {
+                dir.Normalize();
+
+                // Rotaciona o tiro para o mouse
+                particleSystem.transform.forward = dir;
+
+                // Coloca o tiro na frente do Player
+                particleSystem.transform.position =
+                    transform.position + dir * 0.5f;
+
+                particleSystem.Emit(1);
+            }
         }
-
-
     }
 }
